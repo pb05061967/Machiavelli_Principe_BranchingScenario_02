@@ -1,0 +1,651 @@
+
+<style>
+:root {
+  --gold: #C8922A;
+  --gold-light: #F5E6C8;
+  --gold-dark: #8B6010;
+  --parchment: #FBF6ED;
+  --ink: #2C1810;
+  --ink-mid: #5C3D28;
+  --ink-light: #8B6D52;
+  --crimson: #8B1A1A;
+  --crimson-light: #FDEAEA;
+  --crimson-dark: #5C0F0F;
+  --forest: #1A4A2A;
+  --forest-light: #EAF3EC;
+  --slate: #1E3048;
+  --slate-light: #E8EEF5;
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans, system-ui); background: transparent; }
+#app { max-width: 680px; padding: 0; }
+.screen { display: none; animation: fadeIn 0.4s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.header {
+  background: var(--slate);
+  color: #fff;
+  padding: 1.25rem 1.5rem 1rem;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.header .title-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.55);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.header h2 { font-size: 18px; font-weight: 500; color: #fff; line-height: 1.3; }
+.header .subtitle { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 4px; }
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-bottom: 0.5px solid rgba(255,255,255,0.12);
+  padding: 0.75rem 1.5rem;
+  background: rgba(0,0,0,0.25);
+}
+.stat {
+  text-align: center;
+}
+.stat-label { font-size: 10px; color: rgba(255,255,255,0.5); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3px; }
+.stat-value { font-size: 16px; font-weight: 500; color: #fff; }
+.stat-bar { height: 3px; background: rgba(255,255,255,0.12); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+.fill-green { background: #4CAF50; }
+.fill-blue { background: #5B9BD5; }
+.fill-gold { background: var(--gold); }
+.fill-red { background: #E24B4A; }
+.body {
+  background: var(--color-background-primary, #fff);
+  padding: 1.5rem;
+  border: 0.5px solid var(--color-border-tertiary, rgba(0,0,0,0.1));
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+.scenario-tag {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 0.75rem;
+}
+.situation-box {
+  background: var(--slate-light, #E8EEF5);
+  border-left: 3px solid var(--slate);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 0.875rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 14px;
+  color: var(--color-text-primary, #222);
+  line-height: 1.65;
+}
+.situation-box strong { font-weight: 500; display: block; margin-bottom: 4px; font-size: 13px; color: var(--slate); text-transform: uppercase; letter-spacing: 0.08em; }
+.question {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-text-primary, #222);
+  margin-bottom: 1rem;
+  line-height: 1.45;
+}
+.choices { display: flex; flex-direction: column; gap: 8px; }
+.choice-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0.875rem 1rem;
+  border: 0.5px solid var(--color-border-tertiary, rgba(0,0,0,0.12));
+  border-radius: var(--radius);
+  background: var(--color-background-primary, #fff);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  width: 100%;
+}
+.choice-btn:hover {
+  border-color: var(--slate);
+  background: var(--slate-light, #E8EEF5);
+}
+.choice-btn:active { transform: scale(0.99); }
+.choice-letter {
+  min-width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-background-secondary, #f5f5f5);
+  border: 0.5px solid var(--color-border-secondary, rgba(0,0,0,0.2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary, #555);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.choice-text { font-size: 14px; color: var(--color-text-primary, #222); line-height: 1.5; }
+.consequence-box {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--color-background-secondary, #f9f9f7);
+  border: 0.5px solid var(--color-border-tertiary, rgba(0,0,0,0.1));
+}
+.consequence-deltas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 0.75rem;
+}
+.delta-tag {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+.delta-pos { background: #EAF3EC; color: #1A4A2A; }
+.delta-neg { background: var(--crimson-light, #FDEAEA); color: var(--crimson-dark, #5C0F0F); }
+.machiavelli-quote {
+  font-size: 13px;
+  color: var(--color-text-secondary, #666);
+  line-height: 1.6;
+  padding-top: 0.75rem;
+  border-top: 0.5px solid var(--color-border-tertiary, rgba(0,0,0,0.08));
+  font-style: italic;
+}
+.machiavelli-quote span { font-style: normal; font-weight: 500; color: var(--ink-mid); }
+.btn-next {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--slate);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-next:hover { opacity: 0.85; }
+.debate-box {
+  background: #FFF8EE;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.debate-box .debate-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold-dark);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.debate-box p { font-size: 14px; color: var(--ink); line-height: 1.6; }
+.event-banner {
+  background: var(--crimson);
+  color: #fff;
+  padding: 0.875rem 1.25rem;
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.event-banner strong { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 4px; opacity: 0.8; }
+.finale-box {
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.finale-strong { background: var(--slate); color: #fff; }
+.finale-loved { background: var(--forest); color: #fff; }
+.finale-fall { background: var(--crimson); color: #fff; }
+.finale-war { background: #4A3000; color: #fff; }
+.finale-box h3 { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
+.finale-box p { font-size: 14px; line-height: 1.65; opacity: 0.9; }
+.finale-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 1.25rem;
+}
+.finale-stat {
+  background: var(--color-background-secondary, #f5f5f5);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  text-align: center;
+}
+.finale-stat .fs-label { font-size: 11px; color: var(--color-text-secondary, #888); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+.finale-stat .fs-value { font-size: 20px; font-weight: 500; }
+.finale-discussion { margin-top: 1.25rem; }
+.finale-discussion h4 { font-size: 14px; font-weight: 500; color: var(--color-text-primary, #222); margin-bottom: 0.75rem; }
+.finale-discussion ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.finale-discussion li {
+  font-size: 13px;
+  color: var(--color-text-secondary, #555);
+  padding-left: 1rem;
+  position: relative;
+  line-height: 1.55;
+}
+.finale-discussion li::before { content: '→'; position: absolute; left: 0; color: var(--color-text-tertiary, #aaa); }
+.btn-restart {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border: 0.5px solid var(--color-border-secondary, rgba(0,0,0,0.2));
+  background: transparent;
+  border-radius: var(--radius);
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--color-text-secondary, #555);
+}
+.btn-restart:hover { background: var(--color-background-secondary, #f5f5f5); }
+.progress-dots {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 1rem;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-border-secondary, rgba(0,0,0,0.15));
+}
+.dot.done { background: var(--slate); }
+.dot.current { background: var(--gold); }
+</style>
+
+<div id="app">
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Simulazione interattiva: Il Principe di Machiavelli — Branching scenario educativo</h2>
+
+<div id="s-intro" class="screen active">
+  <div class="header" style="border-radius: var(--radius-lg);">
+    <div class="title-label">Simulazione — Machiavelli</div>
+    <h2>Il Principe</h2>
+    <div class="subtitle">Sei il consigliere di un principe italiano — Anno 1513</div>
+  </div>
+  <div class="body" style="border-radius: 0 0 var(--radius-lg) var(--radius-lg);">
+    <div class="situation-box">
+      L'Italia è divisa. Guerre, tradimenti e alleanze instabili minacciano il tuo Stato. Il principe ti ha scelto come consigliere. Ogni decisione cambierà il destino della città.<br><br>
+      Gestirai quattro indicatori: <strong style="display:inline; text-transform:none; font-size:inherit; letter-spacing:0; color:inherit;">Consenso, Stabilità, Potere</strong> e <strong style="display:inline; text-transform:none; font-size:inherit; letter-spacing:0; color:inherit;">Rischio Congiure</strong>.
+    </div>
+    <p class="question">Quale principio deve guidare il governo?</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="chooseIntro('giustizia')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">Governare con giustizia e consenso</span>
+      </button>
+      <button class="choice-btn" onclick="chooseIntro('forza')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">Governare con forza e paura</span>
+      </button>
+      <button class="choice-btn" onclick="chooseIntro('adattamento')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">Cambiare strategia secondo le circostanze</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="s-s1" class="screen">
+  <div class="header">
+    <div class="stats-bar" id="stats-s1"></div>
+    <div style="padding: 1rem 0 0;">
+      <div class="title-label">Scenario 1</div>
+      <h2>La Rivolta</h2>
+    </div>
+  </div>
+  <div class="body">
+    <div class="progress-dots" id="dots-s1"></div>
+    <div class="situation-box">
+      <strong>Situazione</strong>
+      Una parte della città si ribella contro le nuove tasse. Le piazze sono piene. Alcuni nobili stanno sostenendo segretamente i rivoltosi.
+    </div>
+    <p class="question">Come risponde il principe?</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="choose(1,'A')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">Ridurre le tasse e trattare con il popolo</span>
+      </button>
+      <button class="choice-btn" onclick="choose(1,'B')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">Arrestare i capi della rivolta e usare l'esercito</span>
+      </button>
+      <button class="choice-btn" onclick="choose(1,'C')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">Fingere trattative mentre prepari una repressione segreta</span>
+      </button>
+    </div>
+    <div id="feedback-s1"></div>
+  </div>
+</div>
+
+<div id="s-d1" class="screen">
+  <div class="header">
+    <div class="title-label">Momento Debate</div>
+    <h2>Discussione in classe</h2>
+  </div>
+  <div class="body">
+    <div class="debate-box">
+      <div class="debate-label">Domanda di debate</div>
+      <p>È giusto usare la paura per mantenere l'ordine?</p>
+    </div>
+    <div style="font-size:14px; color: var(--color-text-secondary); line-height:1.7; margin-bottom:1rem;">
+      <strong style="font-weight:500; color: var(--color-text-primary);">Attività:</strong> metà classe difende la scelta del principe, metà la critica.<br>
+      <span style="font-size:13px;">⏱ 2 minuti di preparazione → 3 minuti di discussione</span>
+    </div>
+    <button class="btn-next" onclick="goTo('s-s2')">Continua allo Scenario 2 →</button>
+  </div>
+</div>
+
+<div id="s-s2" class="screen">
+  <div class="header">
+    <div class="stats-bar" id="stats-s2"></div>
+    <div style="padding: 1rem 0 0;">
+      <div class="title-label">Scenario 2</div>
+      <h2>Il Tradimento</h2>
+    </div>
+  </div>
+  <div class="body">
+    <div class="progress-dots" id="dots-s2"></div>
+    <div class="situation-box">
+      <strong>Situazione</strong>
+      Un importante alleato ha stretto accordi con uno Stato nemico. Le spie riferiscono che potrebbe invadere il territorio entro pochi mesi.
+    </div>
+    <p class="question">Come si difende il principe?</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="choose(2,'A')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">Cercare un nuovo accordo diplomatico</span>
+      </button>
+      <button class="choice-btn" onclick="choose(2,'B')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">Attaccare preventivamente il nemico</span>
+      </button>
+      <button class="choice-btn" onclick="choose(2,'C')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">Diffondere false informazioni per dividere i nemici</span>
+      </button>
+    </div>
+    <div id="feedback-s2"></div>
+  </div>
+</div>
+
+<div id="s-event" class="screen">
+  <div class="header">
+    <div class="title-label">Evento Imprevisto</div>
+    <h2>La Carestia</h2>
+  </div>
+  <div class="body">
+    <div class="event-banner">
+      <strong>Evento automatico</strong>
+      Una carestia colpisce la città. Il prezzo del pane aumenta. La popolazione accusa il governo.
+    </div>
+    <p style="font-size:14px; color: var(--color-text-secondary); line-height:1.65; margin-bottom:1.25rem;">
+      La natura non si ferma per i calcoli del principe. Ogni crisi imprevista mette alla prova la capacità di governare. Come risponderai?
+    </p>
+    <button class="btn-next" onclick="goTo('s-s3')">Affronta la carestia →</button>
+  </div>
+</div>
+
+<div id="s-s3" class="screen">
+  <div class="header">
+    <div class="stats-bar" id="stats-s3"></div>
+    <div style="padding: 1rem 0 0;">
+      <div class="title-label">Scenario 3</div>
+      <h2>La Carestia</h2>
+    </div>
+  </div>
+  <div class="body">
+    <div class="progress-dots" id="dots-s3"></div>
+    <p class="question">Come gestisce il principe la crisi alimentare?</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="choose(3,'A')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">Distribuire gratuitamente il grano alle famiglie</span>
+      </button>
+      <button class="choice-btn" onclick="choose(3,'B')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">Imporre razionamenti controllati dall'esercito</span>
+      </button>
+      <button class="choice-btn" onclick="choose(3,'C')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">Accusare i mercanti di speculazione e confiscare i beni</span>
+      </button>
+    </div>
+    <div id="feedback-s3"></div>
+  </div>
+</div>
+
+<div id="s-d2" class="screen">
+  <div class="header">
+    <div class="title-label">Momento Debate</div>
+    <h2>Discussione in classe</h2>
+  </div>
+  <div class="body">
+    <div class="debate-box">
+      <div class="debate-label">Domanda di debate</div>
+      <p>Il governante deve essere morale oppure efficace?</p>
+    </div>
+    <div style="font-size:14px; color: var(--color-text-secondary); line-height:1.7; margin-bottom:1rem;">
+      Riflettete sui tre scenari finora. La moralità e l'efficacia sono davvero incompatibili nel governo?<br>
+      <span style="font-size:13px;">⏱ 2 minuti di preparazione → 3 minuti di discussione</span>
+    </div>
+    <button class="btn-next" onclick="goTo('s-s4')">Continua allo Scenario 4 →</button>
+  </div>
+</div>
+
+<div id="s-s4" class="screen">
+  <div class="header">
+    <div class="stats-bar" id="stats-s4"></div>
+    <div style="padding: 1rem 0 0;">
+      <div class="title-label">Scenario 4</div>
+      <h2>La Congiura</h2>
+    </div>
+  </div>
+  <div class="body">
+    <div class="progress-dots" id="dots-s4"></div>
+    <div class="situation-box">
+      <strong>Situazione</strong>
+      Le guardie scoprono un complotto. Alcuni nobili vogliono assassinare il principe.
+    </div>
+    <p class="question">Come risponde il principe ai congiurati?</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="choose(4,'A')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">Processo pubblico ai congiurati</span>
+      </button>
+      <button class="choice-btn" onclick="choose(4,'B')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">Esecuzione immediata e segreta</span>
+      </button>
+      <button class="choice-btn" onclick="choose(4,'C')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">Fingere di perdonare i congiurati per scoprire altri complici</span>
+      </button>
+    </div>
+    <div id="feedback-s4"></div>
+  </div>
+</div>
+
+<div id="s-finale" class="screen">
+  <div class="header">
+    <div class="title-label">Finale del Governo</div>
+    <h2 id="finale-title">Il destino del Principe</h2>
+  </div>
+  <div class="body">
+    <div class="finale-stats" id="finale-stats"></div>
+    <div id="finale-box"></div>
+    <div class="finale-discussion">
+      <h4>Domande per la discussione finale</h4>
+      <ul>
+        <li>Machiavelli descrive la politica o la giustifica?</li>
+        <li>È meglio essere temuti o amati?</li>
+        <li>Un leader moderno usa ancora strategie machiavelliane?</li>
+        <li>La morale è compatibile con il potere?</li>
+        <li>Alcune decisioni "immorali" possono essere necessarie?</li>
+      </ul>
+    </div>
+    <button class="btn-restart" onclick="restart()">↺ Ricomincia la simulazione</button>
+  </div>
+</div>
+</div>
+
+<script>
+const state = { consenso: 5, stabilita: 5, potere: 5, congiure: 2, step: 0, choices: [] };
+
+const scenarios = {
+  1: {
+    A: { c:+3, s:-1, p:-2, r:0, text:'Hai evitato uno scontro immediato. Ma alcuni nobili considerano il principe debole.', quote:'Un governante troppo accomodante rischia di perdere autorità.' },
+    B: { c:-4, s:+3, p:+2, r:+2, text:'La rivolta è stata repressa rapidamente. La paura mantiene l\'ordine. Ma cresce l\'odio verso il principe.', quote:'La paura è un legame più forte dell\'amore, ma porta con sé il seme della vendetta.' },
+    C: { c:-2, s:+2, p:+2, r:+1, text:'Hai usato inganno e strategia. La rivolta è sedata senza scontro aperto.', quote:'Il principe deve saper essere sia volpe sia leone.' }
+  },
+  2: {
+    A: { c:+2, s:-1, p:-1, r:0, text:'Hai evitato una guerra immediata. Ma dipendere dagli alleati può rendere uno Stato fragile.', quote:'Chi si appoggia agli altri non sta mai sicuro.' },
+    B: { c:-3, s:+2, p:+3, r:0, text:'Hai mostrato forza e decisione. Lo Stato è più sicuro, ma il popolo è spaventato.', quote:'L\'indecisione è spesso più pericolosa dell\'errore.' },
+    C: { c:-1, s:+2, p:+1, r:0, text:'Hai scelto la strategia e la manipolazione. I nemici sono divisi e indeboliti.', quote:'Il principe efficace deve saper usare anche l\'inganno.' }
+  },
+  3: {
+    A: { c:+4, s:0, p:-2, r:0, text:'Il popolo sostiene il principe. Ma le casse dello Stato si svuotano.', quote:'La generosità che impoverisce lo Stato alla fine genera odio.' },
+    B: { c:-3, s:+2, p:+2, r:0, text:'Hai mantenuto il controllo. La città evita il caos. Ma cresce il malcontento.', quote:'È meglio essere temuto che amato, quando non si può essere entrambi.' },
+    C: { c:+2, s:0, p:+1, r:+2, text:'Hai ottenuto l\'appoggio del popolo. Ma i ricchi mercanti preparano vendetta.', quote:'Chi favorisce una parte crea nemici irriducibili nell\'altra.' }
+  },
+  4: {
+    A: { c:+2, s:+1, p:-1, r:0, text:'Hai mostrato rispetto delle regole. Ma i nemici potrebbero interpretarlo come debolezza.', quote:'Le leggi non bastano: servono anche armi per farle rispettare.' },
+    B: { c:-4, s:+3, p:+3, r:0, text:'La minaccia è eliminata. Ma l\'esecuzione segreta alimenta sospetti nel popolo.', quote:'Le crudeltà, se necessarie, devono essere rapide e decisive.' },
+    C: { c:0, s:+1, p:+2, r:+1, text:'Hai usato prudenza e astuzia. Potresti scoprire altri complici. Ma il pericolo non è finito.', quote:'La simulazione è un\'arma necessaria per chi governa tra i lupi.' }
+  }
+};
+
+function clamp(v) { return Math.max(0, Math.min(10, v)); }
+
+function renderStats(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const pct = v => Math.round(clamp(v) * 10) + '%';
+  el.innerHTML = `
+    <div class="stat"><div class="stat-label">Consenso</div><div class="stat-value">${Math.round(state.consenso)}</div><div class="stat-bar"><div class="stat-bar-fill fill-green" style="width:${pct(state.consenso)}"></div></div></div>
+    <div class="stat"><div class="stat-label">Stabilità</div><div class="stat-value">${Math.round(state.stabilita)}</div><div class="stat-bar"><div class="stat-bar-fill fill-blue" style="width:${pct(state.stabilita)}"></div></div></div>
+    <div class="stat"><div class="stat-label">Potere</div><div class="stat-value">${Math.round(state.potere)}</div><div class="stat-bar"><div class="stat-bar-fill fill-gold" style="width:${pct(state.potere)}"></div></div></div>
+    <div class="stat"><div class="stat-label">Congiure</div><div class="stat-value">${Math.round(state.congiure)}</div><div class="stat-bar"><div class="stat-bar-fill fill-red" style="width:${pct(state.congiure)}"></div></div></div>
+  `;
+}
+
+function renderDots(id, current) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const total = 4;
+  let html = '';
+  for (let i = 1; i <= total; i++) {
+    if (i < current) html += '<div class="dot done"></div>';
+    else if (i === current) html += '<div class="dot current"></div>';
+    else html += '<div class="dot"></div>';
+  }
+  el.innerHTML = html;
+}
+
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  if (screenId.startsWith('s-s')) {
+    const n = parseInt(screenId.replace('s-s',''));
+    renderStats('stats-s' + n);
+    renderDots('dots-s' + n, n);
+  }
+}
+
+function chooseIntro(type) {
+  if (type === 'giustizia') { state.consenso += 1; }
+  else if (type === 'forza') { state.potere += 1; state.congiure += 1; }
+  else { state.stabilita += 1; }
+  goTo('s-s1');
+}
+
+function choose(scenario, letter) {
+  const data = scenarios[scenario][letter];
+  state.consenso = clamp(state.consenso + data.c);
+  state.stabilita = clamp(state.stabilita + data.s);
+  state.potere = clamp(state.potere + data.p);
+  state.congiure = clamp(state.congiure + data.r);
+  state.choices.push({ scenario, letter });
+
+  const fb = document.getElementById('feedback-s' + scenario);
+  const deltas = [
+    { label: 'Consenso ' + (data.c >= 0 ? '+' : '') + data.c, pos: data.c >= 0 },
+    { label: 'Stabilità ' + (data.s >= 0 ? '+' : '') + data.s, pos: data.s >= 0 },
+    { label: 'Potere ' + (data.p >= 0 ? '+' : '') + data.p, pos: data.p >= 0 },
+  ];
+  if (data.r !== 0) deltas.push({ label: 'Congiure ' + (data.r >= 0 ? '+' : '') + data.r, pos: data.r <= 0 });
+
+  fb.innerHTML = `
+    <div class="consequence-box">
+      <div class="consequence-deltas">
+        ${deltas.filter(d => !d.label.includes('+0') && !d.label.includes('-0')).map(d => `<span class="delta-tag ${d.pos ? 'delta-pos' : 'delta-neg'}">${d.label}</span>`).join('')}
+      </div>
+      <p style="font-size:14px;color:var(--color-text-primary);line-height:1.6;margin-bottom:8px;">${data.text}</p>
+      <p class="machiavelli-quote"><span>Machiavelli:</span> «${data.quote}»</p>
+      <button class="btn-next" style="margin-top:0.875rem;" onclick="afterScenario(${scenario})">Avanti →</button>
+    </div>
+  `;
+  document.querySelectorAll('#s-s' + scenario + ' .choice-btn').forEach(b => b.disabled = true);
+  renderStats('stats-s' + scenario);
+}
+
+function afterScenario(n) {
+  if (n === 1) goTo('s-d1');
+  else if (n === 2) goTo('s-event');
+  else if (n === 3) goTo('s-d2');
+  else if (n === 4) showFinale();
+}
+
+function showFinale() {
+  goTo('s-finale');
+  const s = state;
+  let finaleType, title, desc, cls;
+
+  if (s.stabilita >= 7 && s.potere >= 7) {
+    finaleType = 'strong'; title = 'Il Principe Forte';
+    desc = 'Il principe mantiene il controllo dello Stato. La città teme il governo, ma le rivolte sono finite. Sei diventato un governante efficace secondo la logica di Machiavelli.';
+    cls = 'finale-strong';
+  } else if (s.consenso >= 7 && s.potere >= 5) {
+    finaleType = 'loved'; title = 'Il Principe Amato';
+    desc = 'Il popolo sostiene il governo. Lo Stato è più libero, ma resta vulnerabile alle minacce esterne. Hai privilegiato il consenso rispetto alla paura.';
+    cls = 'finale-loved';
+  } else if (s.congiure >= 6 || s.stabilita <= 3) {
+    finaleType = 'fall'; title = 'La Caduta del Principe';
+    desc = 'Una congiura riesce. Il principe viene deposto. Lo Stato cade nel caos. Secondo Machiavelli, chi non sa prevedere i pericoli perde il potere.';
+    cls = 'finale-fall';
+  } else {
+    finaleType = 'war'; title = 'La Guerra Civile';
+    desc = 'La popolazione insorge. Le fazioni combattono nelle strade. Il governo non riesce più a controllare la città.';
+    cls = 'finale-war';
+  }
+
+  document.getElementById('finale-title').textContent = title;
+  document.getElementById('finale-box').innerHTML = `
+    <div class="finale-box ${cls}">
+      <h3>${title}</h3>
+      <p>${desc}</p>
+    </div>
+  `;
+  document.getElementById('finale-stats').innerHTML = `
+    <div class="finale-stat"><div class="fs-label">Consenso</div><div class="fs-value" style="color:var(--forest)">${Math.round(s.consenso)}/10</div></div>
+    <div class="finale-stat"><div class="fs-label">Stabilità</div><div class="fs-value" style="color:var(--slate)">${Math.round(s.stabilita)}/10</div></div>
+    <div class="finale-stat"><div class="fs-label">Potere</div><div class="fs-value" style="color:var(--gold-dark)">${Math.round(s.potere)}/10</div></div>
+    <div class="finale-stat"><div class="fs-label">Congiure</div><div class="fs-value" style="color:var(--crimson)">${Math.round(s.congiure)}/10</div></div>
+  `;
+}
+
+function restart() {
+  state.consenso = 5; state.stabilita = 5; state.potere = 5; state.congiure = 2; state.choices = [];
+  document.querySelectorAll('.choice-btn').forEach(b => { b.disabled = false; });
+  document.querySelectorAll('[id^="feedback-"]').forEach(el => { el.innerHTML = ''; });
+  goTo('s-intro');
+}
+</script>
